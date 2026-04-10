@@ -36,15 +36,17 @@ defmodule Licensir.Scanner do
 
   @spec deps() :: list(Mix.Dep.t())
   defp deps() do
-    func = loaded_deps_func_name()
-    apply(Mix.Dep, func, [[]])
-  end
-
-  defp loaded_deps_func_name() do
-    if Keyword.has_key?(Mix.Dep.__info__(:functions), :load_on_environment) do
-      :load_on_environment
+    if function_exported?(Mix.Dep, :cached, 0) do
+      Mix.Dep.cached()
     else
-      :loaded
+      func =
+        if function_exported?(Mix.Dep, :load_on_environment, 1) do
+          :load_on_environment
+        else
+          :loaded
+        end
+
+      apply(Mix.Dep, func, [[]])
     end
   end
 
